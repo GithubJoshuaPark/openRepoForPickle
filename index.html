@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Agent, 산업 구조를 바꾸다 — 전략/기술 세미나</title>
+  <meta name="description" content="AI Agent는 진화한 RPA다. Foundation Model과 Agent 기업의 협력과 경쟁, 그리고 검색에서 AEO(Agent Engine Optimization)로 넘어가는 인터넷 유통 구조의 변화를 다룬 15장 전략/기술 세미나 프레젠테이션." />
+
+  <!-- Open Graph / Facebook / KakaoTalk / Slack -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://githubjoshuapark.github.io/openRepoForPickle/" />
+  <meta property="og:title" content="AI Agent, 산업 구조를 바꾸다" />
+  <meta property="og:description" content="모델 경쟁을 넘어 고객 접점과 AEO(Agent Engine Optimization)의 시대로 — 15~20분 전략/기술 세미나 프레젠테이션" />
+  <meta property="og:image" content="https://githubjoshuapark.github.io/openRepoForPickle/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Agent, 산업 구조를 바꾸다" />
+  <meta name="twitter:description" content="모델 경쟁을 넘어 고객 접점과 AEO(Agent Engine Optimization)의 시대로 — 15장 전략/기술 세미나 프레젠테이션" />
+  <meta name="twitter:image" content="https://githubjoshuapark.github.io/openRepoForPickle/og-image.png" />
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f1626;
+      --surface-2: #162036;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --accent: #818cf8;
+      --accent-2: #38bdf8;
+      --accent-bg: rgba(99, 102, 241, 0.14);
+      --radius: 20px;
+      --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Top progress bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.06);
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 6.67%;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); color: var(--text); border-color: rgba(148,163,184,0.32); }
+    .btn.active {
+      background: var(--accent-bg);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #c7d2fe;
+    }
+
+    /* Main stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 16px;
+      gap: 16px;
+    }
+
+    .slide-card {
+      background: radial-gradient(1200px 500px at 100% 0%, rgba(99, 102, 241, 0.10), transparent 60%),
+                  radial-gradient(800px 400px at 0% 100%, rgba(56, 189, 248, 0.07), transparent 60%),
+                  var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(24px, 4vw, 48px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-height: clamp(360px, 54vh, 540px);
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .slide-part {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      my: auto;
+    }
+
+    .slide-title {
+      font-size: clamp(26px, 3.6vw, 42px);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .slide-thesis {
+      font-size: clamp(16px, 1.8vw, 22px);
+      line-height: 1.5;
+      color: #c7d2fe;
+      font-weight: 500;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .points-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .point-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .point-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .point-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-soft);
+      word-break: keep-all;
+    }
+
+    .slide-footer-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      padding-top: 14px;
+    }
+
+    /* Speaker Notes Panel */
+    .notes-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .notes-panel.hidden { display: none; }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .notes-content {
+      font-size: 15px;
+      line-height: 1.78;
+      color: var(--text-soft);
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    /* Bottom Navigation */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 20px 20px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: transparent;
+    }
+    .nav-btn.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0;
+    }
+    .dot.active {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    /* Overview Grid Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 980px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .overview-grid {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .overview-item {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .overview-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .overview-item.active { border-color: var(--accent-2); background: rgba(56, 189, 248, 0.08); }
+    .overview-num { font-family: var(--mono); font-size: 11px; color: var(--accent-2); }
+    .overview-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .overview-sub { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 14px; }
+      .stage { padding: 14px 14px 10px; }
+      .slide-card { padding: 22px 18px; min-height: auto; }
+      .dots { display: none; }
+      .btn-label-hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title">AI Agent, 산업 구조를 바꾸다 · 세미나</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn active" id="toggleNotesBtn" type="button" title="대본 보기/숨기기 (N)">
+        <span>📝</span><span class="btn-label-hide-sm">발표 대본</span>
+      </button>
+      <button class="btn" id="openGridBtn" type="button" title="전체 슬라이드 (G)">
+        <span>🗂️</span><span class="btn-label-hide-sm">전체 15장</span>
+      </button>
+      <button class="btn" id="fullscreenBtn" type="button" title="전체 화면 (F)">
+        <span>⛶</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <article class="slide-card" id="slideCard">
+      <div class="slide-meta">
+        <span class="slide-badge" id="slideBadge">SLIDE 01 / 15</span>
+        <span class="slide-part" id="slidePart">PART 1 · 패러다임의 전환</span>
+      </div>
+
+      <div class="slide-body">
+        <h1 class="slide-title" id="slideTitle">Executive Summary</h1>
+        <p class="slide-thesis" id="slideThesis"></p>
+        <div class="points-grid" id="pointsGrid"></div>
+      </div>
+
+      <div class="slide-footer-tip">
+        <span>좋은 발표는 슬라이드를 읽는 것이 아니라 슬라이드에 없는 이야기를 하는 것입니다.</span>
+        <span id="keyHint">← → 키 또는 스와이프로 이동</span>
+      </div>
+    </article>
+
+    <section class="notes-panel" id="notesPanel">
+      <div class="notes-header">
+        <span>SPEAKER SCRIPT · 발표 대본 (15~20분 세미나 기준)</span>
+        <span id="notesCount">1 / 15</span>
+      </div>
+      <div class="notes-content" id="notesContent"></div>
+    </section>
+  </main>
+
+  <nav class="nav-bar">
+    <button class="nav-btn" id="prevBtn" type="button">← 이전</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="modal-backdrop hidden" id="gridModal" role="dialog" aria-modal="true" aria-label="전체 슬라이드 목록">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>전체 슬라이드 (15장)</span>
+        <button class="btn" id="closeGridBtn" type="button">닫기 ✕</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const SLIDES = [
+      {
+        part: "PART 1 · 패러다임의 전환",
+        title: "Executive Summary",
+        thesis: "AI Agent는 완전히 새로운 발명이 아니라, Web Automation과 RPA가 LLM을 만나 진화한 형태이며 인터넷의 유통 구조를 바꿀 수 있습니다.",
+        points: [
+          { label: "관점", text: "기술 관점이 아니라 산업 구조 관점에서 보는 AI Agent" },
+          { label: "핵심 변화", text: "모델 자체(GPT·Claude·Gemini)보다 실행하는 Agent가 중심" },
+          { label: "유통의 이동", text: "검색엔진 → 고객이 Agent를 통해 기업을 만나는 시대" }
+        ],
+        script: `오늘은 AI Agent를 기술 관점이 아니라 산업 구조 관점에서 이야기해보겠습니다.
+
+최근 몇 년 동안 우리는 GPT, Claude, Gemini 같은 모델에 집중해 왔습니다.
+하지만 제가 보기에는 앞으로 더 중요한 변화는 모델 자체보다 Agent입니다.
+
+제 결론부터 말씀드리면,
+AI Agent는 완전히 새로운 발명이 아니라 Web Automation과 RPA가 LLM을 만나 진화한 형태입니다.
+그리고 이 변화는 인터넷의 유통 구조를 바꿀 가능성이 있습니다.
+
+과거에는 기업이 검색엔진을 통해 고객을 만났다면,
+앞으로는 기업이 Agent를 통해 고객을 만나는 시대가 올 수 있습니다.`
+      },
+      {
+        part: "PART 1 · 패러다임의 전환",
+        title: "Pickle을 보며 떠오른 질문",
+        thesis: "\"이게 정말 새로운 것인가?\" — 피클(Pickle)은 AI 회사가 아니라 AI를 이용한 실행 회사에 가깝습니다.",
+        points: [
+          { label: "서비스 현상", text: "예약, 주문, 전화까지 대신 처리하는 미래적 사용자 경험" },
+          { label: "기술 구조", text: "자체 Foundation Model보다 외부 LLM을 활용한 실제 행동 수행" },
+          { label: "본질", text: "'AI 모델 기업'이 아닌 'AI 기반 실행(Execution) 기업'" }
+        ],
+        script: `최근 한국에서 피클이라는 AI 에이전트 서비스가 주목받고 있습니다.
+처음 보면 굉장히 미래적인 서비스처럼 느껴집니다.
+예약도 해주고, 주문도 해주고, 전화도 대신 걸어줍니다.
+
+그런데 조금 더 구조를 뜯어보면 흥미로운 질문이 생깁니다.
+"이게 정말 새로운 것인가?"
+
+공개된 정보 기준으로 피클은 자체 Foundation Model을 가진 회사라기보다,
+외부 LLM을 활용하여 실제 행동을 대신 수행하는 Agent 회사에 가깝습니다.
+
+즉 "AI 회사"라기보다
+"AI를 이용한 실행 회사"라고 보는 것이 더 정확합니다.`
+      },
+      {
+        part: "PART 1 · 패러다임의 전환",
+        title: "Agent는 사실 진화한 RPA인가?",
+        thesis: "Agent의 본질은 목표만 주면 스스로 계획하고 복구하는 'Reasoning 기반 RPA'입니다.",
+        points: [
+          { label: "과거의 RPA", text: "사람이 모든 규칙을 코딩 — 화면 UI가 바뀌면 즉시 깨짐" },
+          { label: "최신 Agent", text: "목표(예: 부산 KTX 예약)만 주면 스스로 탐색·실행·재시도" },
+          { label: "정의", text: "규칙(Rule) 기반에서 추론(Reasoning) 기반 RPA로의 진화" }
+        ],
+        script: `저는 여기서 Agent를 조금 다른 시각으로 보고 싶습니다.
+
+과거의 RPA는 사람이 모든 규칙을 써줘야 했습니다.
+버튼을 클릭하고, 값을 입력하고, 조회하고, 결과를 저장했습니다.
+문제는 화면이 바뀌면 깨진다는 점입니다.
+
+반면 최신 Agent는 목표만 알려주면 스스로 계획을 세웁니다.
+예를 들어 "부산 KTX 예약해줘"라고 말하면
+필요한 정보를 찾고, 웹사이트를 탐색하고, 실패하면 다시 시도합니다.
+
+그래서 저는 Agent를
+'Reasoning 기반 RPA'
+라고 정의하고 싶습니다.`
+      },
+      {
+        part: "PART 2 · 산업 가치사슬과 역학",
+        title: "Agent 산업을 어떻게 볼 것인가",
+        thesis: "사용자는 더 이상 '답변'을 원하지 않고 '일 자체를 대신 해주길' 원합니다. 중요한 것은 모델보다 실행입니다.",
+        points: [
+          { label: "공통 아키텍처", text: "LLM(두뇌) + Memory(기억) + Tool Use(손발)" },
+          { label: "동일한 철학", text: "Pickle, Devin, OpenAI Agent, Claude Computer Use 모두 같은 구조" },
+          { label: "가치의 이동", text: "텍스트 생성에서 실제 업무 완수(Execution)로" }
+        ],
+        script: `사실 오늘날 등장하는 대부분의 Agent들은 구조가 비슷합니다.
+LLM이 두뇌 역할을 하고, Memory가 기억을 담당하고, Tool Use가 손발 역할을 합니다.
+
+우리가 서로 다른 회사라고 생각하는 Pickle, Devin, OpenAI Agent, Claude Computer Use도 결국 같은 철학 위에 있습니다.
+
+중요한 것은 모델보다 실행입니다.
+사용자는 더 이상 답을 원하지 않습니다.
+일을 대신 해주길 원합니다.`
+      },
+      {
+        part: "PART 2 · 산업 가치사슬과 역학",
+        title: "가장 아이러니한 수혜자, UiPath",
+        thesis: "기업 업무는 결국 ERP·SAP·승인 절차 같은 '실행'이 핵심이므로, Agent 열풍 속에서 RPA 기업 UiPath의 가치가 커질 수 있습니다.",
+        points: [
+          { label: "두뇌 (Brain)", text: "GPT 등 Foundation Model — 추론과 판단 담당" },
+          { label: "손과 발 (Hands)", text: "UiPath — ERP, SAP 조작 및 기업 내 승인 절차 실행" },
+          { label: "신경계 (Nerves)", text: "Orchestration — 두뇌와 손발을 연결하는 워크플로우" }
+        ],
+        script: `이 시점에서 가장 흥미로운 회사가 하나 있습니다.
+바로 UiPath입니다.
+
+Agent 열풍 때문에 오히려 UiPath의 가치가 커질 가능성이 있습니다.
+왜냐하면 기업 업무는 결국 실행이 핵심이기 때문입니다.
+
+GPT가 아무리 똑똑해도 ERP에 데이터를 입력해야 하고,
+SAP를 조작해야 하고,
+승인 절차를 거쳐야 합니다.
+이 영역은 원래 RPA의 영역입니다.
+
+그래서 저는
+GPT는 두뇌,
+UiPath는 손과 발,
+Orchestration은 신경계
+라는 비유를 자주 사용합니다.`
+      },
+      {
+        part: "PART 2 · 산업 가치사슬과 역학",
+        title: "Foundation Model 기업의 진짜 고민",
+        thesis: "모델 품질은 이미 상향 평준화되었습니다. 이제 시장과 투자자의 질문은 \"그래서 돈은 벌고 있나?\"입니다.",
+        points: [
+          { label: "지난 3년의 질문", text: "\"누가 가장 똑똑한 모델인가?\"" },
+          { label: "현재의 질문", text: "\"그래서 실제 사용량과 수익화는 어떻게 되는가?\"" },
+          { label: "과제", text: "단순 챗봇 트래픽을 넘어선 지속적 API 소비처 확보" }
+        ],
+        script: `지난 3년 동안 업계의 질문은
+"누가 가장 똑똑한 모델인가?"
+였습니다.
+
+하지만 이제는 질문이 바뀌고 있습니다.
+투자자들의 질문은 단순합니다.
+"그래서 돈은 벌고 있나?"
+
+모델 품질은 이미 상당한 수준에 도달했습니다.
+이제 중요한 것은 실제 사용량과 수익화입니다.`
+      },
+      {
+        part: "PART 2 · 산업 가치사슬과 역학",
+        title: "Agent 스타트업은 최고의 고객",
+        thesis: "하나의 작업을 위해 수십~수백 번 모델을 호출하는 Agent 기업은 Foundation Model 기업에게 최고의 대량 소비처입니다.",
+        points: [
+          { label: "일반 사용자", text: "하루에 몇 번 질문하고 끝나는 낮은 토큰 소비" },
+          { label: "Agent", text: "계획 → 실행 → 검증 → 재시도 루프로 수십~수백 회 호출" },
+          { label: "수익 기여", text: "Foundation Model 기업의 핵심 API 매출 원천" }
+        ],
+        script: `여기서 Agent 스타트업의 가치가 등장합니다.
+
+일반 사용자는 하루에 몇 번 질문하고 끝납니다.
+하지만 Agent는 다릅니다.
+
+하나의 작업을 수행하기 위해 수십 번, 때로는 수백 번 모델을 호출합니다.
+계획을 세우고, 실행하고, 검증하고, 다시 시도합니다.
+
+따라서 Agent 기업은 Foundation Model 기업 입장에서 매우 훌륭한 대량 소비처입니다.
+API 매출을 만들어주기 때문입니다.`
+      },
+      {
+        part: "PART 2 · 산업 가치사슬과 역학",
+        title: "협력인가 경쟁인가",
+        thesis: "OpenAI와 Pickle은 API 매출을 키우는 파트너이면서, 동시에 고객의 기억(브랜드 접점)을 두고 다투는 경쟁자입니다.",
+        points: [
+          { label: "파트너 측면", text: "Agent가 성장할수록 모델 기업의 API 매출도 동반 성장" },
+          { label: "경쟁자 측면", text: "사용자가 모델(GPT)을 잊고 Agent(Pickle)만 기억할 위험" },
+          { label: "새로운 표준", text: "앞으로 AI 산업에서 가장 흔해질 Coopetition(협력+경쟁) 구도" }
+        ],
+        script: `그렇다면 OpenAI와 Pickle은 친구일까요?
+적일까요?
+답은 둘 다입니다.
+
+OpenAI는 Pickle이 많이 성장할수록 API 매출이 늘어납니다.
+하지만 반대로 사용자가 점점 Pickle만 기억하고 GPT를 잊어버릴 수도 있습니다.
+
+그래서 이 관계는 파트너이면서 경쟁자입니다.
+앞으로 AI 산업에서 가장 흔한 관계가 될 것입니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "결국 고객 접점을 가진 자가 이긴다",
+        thesis: "사용자는 'AWS를 쓴다'고 말하지 않고 '넷플릭스를 본다'고 말합니다. 핵심은 인프라가 아니라 고객 관계입니다.",
+        points: [
+          { label: "인프라 vs 접점", text: "AWS(클라우드 인프라) < Netflix(최종 사용자 접점)" },
+          { label: "AI 시대의 대입", text: "GPT를 쓰는 것이 아니라 '내 Agent'를 사용하는 시대" },
+          { label: "승부처", text: "누가 사용자의 일상과 신뢰를 직접 쥐고 있는가" }
+        ],
+        script: `역사를 보면 플랫폼보다 고객 접점을 가진 기업이 더 큰 가치를 얻는 경우가 많았습니다.
+
+사용자가
+"AWS를 쓴다"
+고 말하지 않습니다.
+"넷플릭스를 본다"
+고 말합니다.
+
+마찬가지로 미래에는
+GPT를 쓰는 것이 아니라
+특정 Agent를 사용하는 시대가 올 수 있습니다.
+핵심은 고객 관계입니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "인터넷의 다음 진화",
+        thesis: "검색 중심 인터넷에서, 사람 대신 Agent가 선택·비교·예약하는 'Agent 중간 계층 인터넷'으로 이동합니다.",
+        points: [
+          { label: "과거", text: "검색창 → 링크 클릭 → 사람이 직접 비교하고 예약" },
+          { label: "미래", text: "Agent가 중간 계층이 되어 대신 탐색·비교·결제" },
+          { label: "변화", text: "전통적인 검색창의 비중이 점차 축소될 가능성" }
+        ],
+        script: `저는 여기서 인터넷 구조 자체가 바뀔 수 있다고 생각합니다.
+
+지금까지는 검색 중심 인터넷이었습니다.
+기업이 검색엔진을 통해 고객을 만났습니다.
+
+하지만 미래에는 Agent가 중간 계층이 됩니다.
+사람 대신 Agent가 선택하고,
+Agent가 예약하고,
+Agent가 비교합니다.
+검색창이 점점 사라질 수 있습니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "SEO는 죽지 않는다. 진화한다.",
+        thesis: "검색 상위 노출(SEO)의 시대는 Agent 추천 목록 진입을 겨냥한 AEO(Agent Engine Optimization)로 진화합니다.",
+        points: [
+          { label: "SEO (과거·현재)", text: "Google 검색 알고리즘을 겨냥한 상위 노출 최적화" },
+          { label: "AEO (미래)", text: "Agent Engine Optimization — Agent의 선택을 받는 최적화" },
+          { label: "핵심 목표", text: "'검색 1페이지 노출'이 아닌 'Agent 추천 목록 진입'" }
+        ],
+        script: `SEO가 사라질까요?
+저는 아니라고 생각합니다.
+다만 최적화 대상이 바뀝니다.
+
+과거에는 Google 알고리즘을 최적화했습니다.
+앞으로는 Agent를 최적화합니다.
+
+저는 이것을 AEO,
+즉 Agent Engine Optimization이라고 부릅니다.
+
+"검색 상위 노출"이 아니라
+"Agent 추천 목록 진입"
+이 핵심 목표가 될 수 있습니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "Browser Automation은 과도기일 수 있다",
+        thesis: "사람처럼 웹 화면을 보고 클릭하는 방식은 과도기입니다. 장기적으로 Agent는 버튼을 찾는 대신 함수를 호출할 것입니다.",
+        points: [
+          { label: "현재 (과도기)", text: "웹페이지를 시각적으로 읽고 클릭하는 인간 모방 방식" },
+          { label: "한계", text: "속도, 비용, UI 변경에 따른 비효율성" },
+          { label: "미래 (직접 연결)", text: "API, MCP, Structured Data를 통한 직접 함수 호출" }
+        ],
+        script: `현재 Agent들은 웹페이지를 보면서 클릭합니다.
+인간을 흉내내는 방식입니다.
+
+하지만 장기적으로는 비효율적입니다.
+결국 더 좋은 구조는 직접 연결입니다.
+
+API, MCP, Structured Data가 그 역할을 하게 될 것입니다.
+결국 Agent들은 버튼을 찾는 대신 함수를 호출하게 될 것입니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "전자상거래의 미래",
+        thesis: "커머스 기업은 이제 사람을 위한 UI뿐만 아니라, Agent가 이해하고 거래하기 쉬운 인터페이스(API·MCP)를 제공해야 합니다.",
+        points: [
+          { label: "지금까지", text: "사람의 시선을 끄는 UI/UX와 검색엔진 최적화(SEO)" },
+          { label: "앞으로", text: "API · MCP 제공 및 정교한 상품 데이터 구조화" },
+          { label: "경쟁력", text: "Agent가 가장 빠르고 정확하게 이해하는 상점이 선택받음" }
+        ],
+        script: `커머스 기업 입장에서 보면 변화는 더 명확합니다.
+
+지금은 사람을 위한 UI를 만듭니다.
+앞으로는 Agent를 위한 인터페이스를 만들어야 합니다.
+
+SEO만 잘하는 것이 아니라
+API도 제공해야 하고,
+MCP도 제공해야 하고,
+상품 데이터도 구조화해야 합니다.
+
+Agent가 이해하기 쉬운 상점이 경쟁력을 갖게 됩니다.`
+      },
+      {
+        part: "PART 3 · 고객 접점과 인터넷의 미래",
+        title: "미래의 트래픽",
+        thesis: "마케팅 조직이 사람 트래픽을 넘어 'Agent 트래픽'을 분석하고, 주요 Agent 플랫폼별 담당자를 두는 시대가 올 수 있습니다.",
+        points: [
+          { label: "트래픽의 변화", text: "사람 방문자 분석(GA) → Agent 호출 및 추천 트래픽 분석" },
+          { label: "미래 마케팅 조직", text: "Google SEO 담당 + OpenAI / Claude / Copilot Agent 담당" },
+          { label: "현실성", text: "과장처럼 들리지만 충분히 현실적인 차세대 채널 전략" }
+        ],
+        script: `지금은 모든 기업이 사람 트래픽을 분석합니다.
+앞으로는 Agent 트래픽을 분석할 가능성이 높습니다.
+
+마케팅 조직 안에
+Google SEO 담당,
+OpenAI Agent 담당,
+Claude 담당,
+Copilot 담당
+이 생길 수도 있습니다.
+
+다소 과장처럼 들릴 수 있지만
+저는 충분히 현실적인 시나리오라고 생각합니다.`
+      },
+      {
+        part: "PART 4 · 결론",
+        title: "Closing",
+        thesis: "\"사람이 우리 서비스를 어떻게 찾게 만들 것인가?\"에서 \"AI Agent가 우리 서비스를 선택하게 만들 것인가?\"로 질문이 바뀝니다.",
+        points: [
+          { label: "첫째", text: "Agent는 RPA의 진화형이다 (Reasoning 기반 실행)" },
+          { label: "둘째", text: "Foundation Model과 Agent 기업은 협력하면서 경쟁한다" },
+          { label: "셋째", text: "앞으로의 전쟁은 모델 경쟁이 아니라 고객 접점 경쟁이다" }
+        ],
+        script: `오늘 이야기의 핵심은 세 가지입니다.
+
+첫째, Agent는 RPA의 진화형이다.
+둘째, Foundation Model 기업과 Agent 기업은 협력하면서 경쟁한다.
+셋째, 앞으로의 전쟁은 모델 경쟁이 아니라 고객 접점 경쟁이다.
+
+그리고 가장 중요한 질문은 이것입니다.
+과거에는 "사람이 우리 서비스를 어떻게 찾게 만들 것인가?"였습니다.
+앞으로는 "AI Agent가 우리 서비스를 선택하게 만들 것인가?"
+이 질문이 향후 10년 디지털 전략의 핵심 질문이 될 가능성이 높습니다.
+
+감사합니다.`
+      }
+    ];
+
+    let current = 0;
+    let showNotes = true;
+
+    const slideBadge = document.getElementById("slideBadge");
+    const slidePart = document.getElementById("slidePart");
+    const slideTitle = document.getElementById("slideTitle");
+    const slideThesis = document.getElementById("slideThesis");
+    const pointsGrid = document.getElementById("pointsGrid");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesContent = document.getElementById("notesContent");
+    const notesCount = document.getElementById("notesCount");
+    const progressFill = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dotsEl = document.getElementById("dots");
+    const toggleNotesBtn = document.getElementById("toggleNotesBtn");
+    const openGridBtn = document.getElementById("openGridBtn");
+    const closeGridBtn = document.getElementById("closeGridBtn");
+    const gridModal = document.getElementById("gridModal");
+    const overviewGrid = document.getElementById("overviewGrid");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    function renderDots() {
+      dotsEl.innerHTML = "";
+      SLIDES.forEach((_, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot" + (idx === current ? " active" : "");
+        b.title = `Slide ${idx + 1}`;
+        b.addEventListener("click", () => goTo(idx));
+        dotsEl.appendChild(b);
+      });
+    }
+
+    function renderOverview() {
+      overviewGrid.innerHTML = "";
+      SLIDES.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "overview-item" + (idx === current ? " active" : "");
+        btn.innerHTML = `
+          <span class="overview-num">SLIDE ${String(idx + 1).padStart(2, "0")}</span>
+          <span class="overview-title">${s.title}</span>
+          <span class="overview-sub">${s.part}</span>
+        `;
+        btn.addEventListener("click", () => {
+          goTo(idx);
+          gridModal.classList.add("hidden");
+        });
+        overviewGrid.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const s = SLIDES[current];
+      const num = String(current + 1).padStart(2, "0");
+      slideBadge.textContent = `SLIDE ${num} / ${SLIDES.length}`;
+      slidePart.textContent = s.part;
+      slideTitle.textContent = s.title;
+      slideThesis.textContent = s.thesis;
+
+      pointsGrid.innerHTML = s.points.map(p => `
+        <div class="point-box">
+          <div class="point-label">${p.label}</div>
+          <div class="point-text">${p.text}</div>
+        </div>
+      `).join("");
+
+      notesContent.textContent = s.script;
+      notesCount.textContent = `${current + 1} / ${SLIDES.length}`;
+      progressFill.style.width = `${((current + 1) / SLIDES.length) * 100}%`;
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === SLIDES.length - 1;
+      nextBtn.textContent = current === SLIDES.length - 1 ? "발표 끝" : "다음 →";
+
+      renderDots();
+      if (!gridModal.classList.contains("hidden")) renderOverview();
+    }
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= SLIDES.length) return;
+      current = idx;
+      try {
+        history.replaceState(null, "", `#slide-${idx + 1}`);
+      } catch (e) {}
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    prevBtn.addEventListener("click", () => goTo(current - 1));
+    nextBtn.addEventListener("click", () => goTo(current + 1));
+
+    toggleNotesBtn.addEventListener("click", () => {
+      showNotes = !showNotes;
+      notesPanel.classList.toggle("hidden", !showNotes);
+      toggleNotesBtn.classList.toggle("active", showNotes);
+    });
+
+    openGridBtn.addEventListener("click", () => {
+      renderOverview();
+      gridModal.classList.remove("hidden");
+    });
+    closeGridBtn.addEventListener("click", () => gridModal.classList.add("hidden"));
+    gridModal.addEventListener("click", (e) => {
+      if (e.target === gridModal) gridModal.classList.add("hidden");
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key.toLowerCase() === "n") {
+        toggleNotesBtn.click();
+      } else if (e.key.toLowerCase() === "g") {
+        if (gridModal.classList.contains("hidden")) openGridBtn.click();
+        else gridModal.classList.add("hidden");
+      } else if (e.key.toLowerCase() === "f") {
+        fullscreenBtn.click();
+      } else if (e.key === "Escape") {
+        gridModal.classList.add("hidden");
+      }
+    });
+
+    // Touch swipe navigation
+    let touchStartX = 0;
+    let touchStartY = 0;
+    document.getElementById("slideCard").addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    document.getElementById("slideCard").addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+
+    // Init from URL hash
+    const m = location.hash.match(/^#slide-(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10) - 1;
+      if (n >= 0 && n < SLIDES.length) current = n;
+    }
+    render();
+  </script>
+</body>
+</html>
